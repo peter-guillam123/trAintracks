@@ -1,7 +1,7 @@
 // Page building blocks: chart cards (with explainer, source, CSV and table
 // view), sortable tables, and small controls.
 import { esc } from './data.js';
-import { SOURCES, apiUrl, citation } from './sources.js';
+import { SOURCES, TOPICS, citation, sourceHtml, tableList } from './sources.js';
 
 export function h(html) {
   const t = document.createElement('template');
@@ -15,11 +15,18 @@ export const nextId = (p = 'id') => `${p}-${++uid}`;
 export function explainer(key) {
   const s = SOURCES[key];
   if (!s) return '';
-  return `<details class="explain"><summary>About this data</summary><div class="body">
+  const topic = TOPICS[s.topic];
+  return `<details class="explain"><summary>About this data, and where to check it</summary><div class="body">
     <p>${esc(s.what)}</p>
     <dl>${s.measures.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
     <p><strong>Watch out for</strong></p><ul>${s.watch.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
-    <p><strong>Updated:</strong> ${esc(s.freq)} <a href="${apiUrl(s.table, s.theme)}" target="_blank" rel="noopener">Raw table from ORR</a> · <a href="#/guide">Full guide</a></p>
+    <p><strong>Updated:</strong> ${esc(s.freq)}</p>
+    <p><strong>Check it at source.</strong> Each ORR page shows the full table, with buttons to download it as Excel or CSV.</p>
+    <ul class="checklist">${tableList(s.tables)}
+      ${topic ? `<li><a href="${topic.url}" target="_blank" rel="noopener">ORR: ${esc(topic.name)}</a> (releases and notes)</li>
+      <li><a href="${topic.quality}" target="_blank" rel="noopener">ORR's quality report</a>: how the figures are made (PDF)</li>` : ''}
+    </ul>
+    <p><a href="#/guide">Full guide to the data</a></p>
   </div></details>`;
 }
 
@@ -78,7 +85,7 @@ export function chartCard(opts) {
     <div class="table-slot" hidden></div>
     ${opts.caution ? `<p class="caution">${opts.caution}</p>` : ''}
     <div class="chart-foot">
-      <p class="source">${esc(opts.source ? citation(opts.source, opts.period) : opts.sourceText || '')}</p>
+      <p class="source">${opts.source ? sourceHtml(opts.source, opts.period, esc) : esc(opts.sourceText || '')}</p>
       ${opts.data ? '<button class="btn t-table" type="button" aria-expanded="false">Show as table</button><button class="btn t-csv" type="button">Download CSV</button>' : ''}
       ${opts.source ? '<button class="btn t-copy" type="button">Copy source</button>' : ''}
     </div>

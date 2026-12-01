@@ -1,3 +1,48 @@
+// Every ORR table the dashboard uses, with the page on ORR's data portal
+// where it can be read and downloaded as a spreadsheet.
+const PORTAL = 'https://dataportal.orr.gov.uk';
+const PERF = `${PORTAL}/statistics/performance/passenger-rail-performance`;
+const USAGE = `${PORTAL}/statistics/usage/passenger-rail-usage`;
+const FREIGHT = `${PORTAL}/statistics/usage/freight-rail-usage-and-performance`;
+const STN = `${PORTAL}/statistics/usage/estimates-of-station-usage`;
+
+export const TABLES = {
+  '3114a': ['Public Performance Measure by operator', `${PERF}/table-3114a-public-performance-measure-by-operator-and-sector-periodic/`],
+  '3121': ['Cancellations by Network Rail region', `${PERF}/table-3121-passenger-cancellations-by-network-rail-region-periodic-1/`],
+  '3122': ['Cancellations by Network Rail route', `${PERF}/table-3122-passenger-cancellations-by-network-rail-route-periodic-1/`],
+  '3124': ['Trains planned and cancellations by operator', `${PERF}/table-3124-trains-planned-and-cancellations-by-operator-periodic/`],
+  '3130': ['Time to 3 and cancellations by station and operator', `${PORTAL}/statistics/performance/performance-at-stations/`],
+  '3131': ['On Time by Network Rail region', `${PERF}/table-3131-on-time-at-recorded-station-stops-by-network-rail-region-periodic-1/`],
+  '3132': ['On Time by Network Rail route', `${PERF}/table-3132-on-time-at-recorded-station-stops-by-network-rail-route-periodic-1/`],
+  '3138': ['Train punctuality by operator', `${PERF}/table-3138-train-punctuality-at-recorded-station-stops-by-operator-periodic/`],
+  '3144a': ['Average passenger lateness by operator', `${PERF}/table-3144a-average-passenger-lateness-by-operator-and-sector-periodic/`],
+  '3167': ['Punctuality and reliability by sub-operator', `${PERF}/table-3167-disaggregated-train-punctuality-and-reliability-performance-by-sub-operator-periodic/`],
+  '3181a': ['Delay minutes per 1,000 train miles by region: all', `${PERF}/table-3181a-delay-minutes-per-1-000-train-miles-total-by-network-rail-region-periodic-1/`],
+  '3181b': ['Delay minutes per 1,000 train miles by region: Network Rail', `${PERF}/table-3181b-delay-minutes-per-1-000-train-miles-network-rail-attributable-by-network-rail-region-periodic/`],
+  '3181c': ['Delay minutes per 1,000 train miles by region: operators', `${PERF}/table-3181c-delay-minutes-per-1-000-train-miles-operator-attributable-by-network-rail-region-periodic/`],
+  '3182a': ['Delay minutes per 1,000 train miles by route: all', `${PERF}/table-3182a-delay-minutes-per-1-000-train-miles-total-by-network-rail-route-periodic-1/`],
+  '3182b': ['Delay minutes per 1,000 train miles by route: Network Rail', `${PERF}/table-3182b-delay-minutes-per-1-000-train-miles-network-rail-attributable-by-network-rail-route-periodic/`],
+  '3182c': ['Delay minutes per 1,000 train miles by route: operators', `${PERF}/table-3182c-delay-minutes-per-1-000-train-miles-operator-attributable-by-network-rail-route-periodic/`],
+  '3184': ['Delay minutes by operator and cause', `${PERF}/table-3184-delay-minutes-by-operator-and-cause-periodic/`],
+  '1214': ['Passenger revenue, public and private operators', `${USAGE}/table-1214-passenger-travel-revenue-by-operator-status-periodic/`],
+  '1224': ['Passenger journeys, public and private operators', `${USAGE}/table-1224-passenger-journeys-by-operator-status-periodic/`],
+  '1311': ['Freight moved by Network Rail region', `${FREIGHT}/table-1311-freight-moved-by-network-rail-region-periodic/`],
+  '1314': ['Freight moved by commodity', `${FREIGHT}/table-1314-freight-moved-by-commodity-periodic-1/`],
+  '1351': ['Freight cancellations by region', `${FREIGHT}/table-1351-freight-cancellations-by-network-rail-region-periodic-1/`],
+  '1361': ['Freight cancellations and lateness by region', `${FREIGHT}/table-1361-freight-cancellations-and-lateness-by-network-rail-region-periodic-1/`],
+  '1410': ['Entries, exits and interchanges by station (latest year)', `${STN}/table-1410-passenger-entries-and-exits-and-interchanges-by-station/`],
+  '1415': ['Entries, exits and interchanges by station, since 1997', `${STN}/table-1415-time-series-of-passenger-entries-and-exits-and-interchanges-by-station/`],
+};
+
+// ORR's topic pages: releases, notes and its quality report on each measure.
+export const TOPICS = {
+  perf: { name: 'Passenger rail performance', url: `${PERF}/`, quality: `${PORTAL}/media/lvqlsyh3/passenger-performance-quality-report.pdf` },
+  stations: { name: 'Performance at stations', url: `${PORTAL}/statistics/performance/performance-at-stations/`, quality: `${PORTAL}/media/lvqlsyh3/passenger-performance-quality-report.pdf` },
+  usage: { name: 'Estimates of station usage', url: `${STN}/`, quality: `${PORTAL}/media/1917/station-usage-quality-and-methodology-report.pdf` },
+  journeys: { name: 'Passenger rail usage', url: `${USAGE}/`, quality: `${PORTAL}/media/1234/passenger-usage-quality-report.pdf` },
+  freight: { name: 'Freight rail usage and performance', url: `${FREIGHT}/`, quality: `${PORTAL}/media/1233/freight-quality-report.pdf` },
+};
+
 // What each ORR table is, in plain English. Used by the "About this data"
 // panel on every chart and by the guide page.
 
@@ -7,6 +52,8 @@ export const SOURCES = {
   punctuality: {
     table: '3138',
     theme: 'performance',
+    tables: ['3138'],
+    topic: 'perf',
     name: 'Train punctuality at recorded station stops by time band',
     what: 'The share of station stops where the train arrived on time or within a set number of minutes. ORR counts every stop where arrival was recorded, not just the last stop.',
     measures: [
@@ -24,6 +71,8 @@ export const SOURCES = {
   cancellations: {
     table: '3124',
     theme: 'performance',
+    tables: ['3124'],
+    topic: 'perf',
     name: 'Cancellations by train operator, with responsibility',
     what: 'The share of planned trains that were cancelled. A train cancelled outright counts as one; a train that skipped part of its journey counts as a half.',
     measures: [
@@ -39,6 +88,8 @@ export const SOURCES = {
   lateness: {
     table: '3144a',
     theme: 'performance',
+    tables: ['3144a'],
+    topic: 'perf',
     name: 'Average passenger lateness',
     what: 'ORR\'s estimate of how many minutes late, on average, passengers arrived, taking account of how busy each train is. It goes back to 2010.',
     measures: [['Average passenger lateness', 'Minutes. Lower is better.']],
@@ -50,6 +101,8 @@ export const SOURCES = {
   ppm: {
     table: '3114a',
     theme: 'performance',
+    tables: ['3114a'],
+    topic: 'perf',
     name: 'Public Performance Measure (PPM)',
     what: 'The old headline measure: the share of trains reaching their final destination within five minutes (ten for long-distance operators), counting cancelled trains as failures.',
     measures: [['PPM (%)', 'Higher is better.']],
@@ -61,6 +114,8 @@ export const SOURCES = {
   delays: {
     table: '3184',
     theme: 'performance',
+    tables: ['3184'],
+    topic: 'perf',
     name: 'Delay minutes by cause, by train operator',
     what: 'Every minute of delay to an operator\'s trains is put down to a cause. This table shows who caused the delays each operator suffered.',
     measures: [
@@ -78,6 +133,8 @@ export const SOURCES = {
   suboperators: {
     table: '3167',
     theme: 'performance',
+    tables: ['3167'],
+    topic: 'perf',
     name: 'Trains planned, cancellations and Time to 3 by sub-operator',
     what: 'Some operators report separate figures for parts of their network, such as Northern\'s regions or GTR\'s brands.',
     measures: [['Sub-operator', 'The part of the business, as the operator reports it.']],
@@ -87,6 +144,8 @@ export const SOURCES = {
   regions: {
     table: '3131, 3121, 3181a–c',
     theme: 'performance',
+    tables: ['3131', '3121', '3181a', '3181b', '3181c'],
+    topic: 'perf',
     name: 'Performance by Network Rail region',
     what: 'Network Rail splits Great Britain into five regions. These tables show On Time, cancellations, and delay minutes per 1,000 train miles for all trains running in each region, whichever operator ran them.',
     measures: [
@@ -99,6 +158,8 @@ export const SOURCES = {
   routes: {
     table: '3132, 3122, 3182a–c, 3130c',
     theme: 'performance',
+    tables: ['3132', '3122', '3182a', '3182b', '3182c', '3130'],
+    topic: 'perf',
     name: 'Performance by Network Rail route',
     what: 'The same measures as the regions, for Network Rail\'s 14 routes (Anglia, Kent, Sussex, Wessex, Western and so on). Useful for stories about a stretch of infrastructure rather than a train company.',
     measures: [
@@ -111,6 +172,8 @@ export const SOURCES = {
   stations: {
     table: '3130a, 3130b',
     theme: 'performance',
+    tables: ['3130'],
+    topic: 'stations',
     name: 'Punctuality and cancellations by station',
     what: 'For every station: the share of recorded stops within three minutes of the timetable, and the share of scheduled stops that were cancelled. Table 3130b splits this by the operators calling there.',
     measures: [
@@ -127,6 +190,8 @@ export const SOURCES = {
   usage: {
     table: '1410, 1415',
     theme: 'usage',
+    tables: ['1415', '1410'],
+    topic: 'usage',
     name: 'Estimates of station usage',
     what: 'Entries and exits at every station each financial year (April to March), from 1997-98. They are estimates built from ticket sales, not counts at the barriers.',
     measures: [
@@ -143,6 +208,8 @@ export const SOURCES = {
   journeys: {
     table: '1224, 1214',
     theme: 'usage',
+    tables: ['1224', '1214'],
+    topic: 'journeys',
     name: 'Passenger journeys and revenue, public and private operators',
     what: 'Journeys and fares income each period, split between operators owned by the Department for Transport\'s holding company (DfT Operator, DfTO) and the rest.',
     measures: [
@@ -158,6 +225,8 @@ export const SOURCES = {
   freight: {
     table: '1311, 1314, 1351, 1361',
     theme: 'usage',
+    tables: ['1314', '1311', '1351', '1361'],
+    topic: 'freight',
     name: 'Freight moved and freight performance',
     what: 'Freight moved, in net tonne kilometres (one tonne carried one kilometre), by region and by type of goods. Plus the share of commercial freight trains cancelled, or cancelled or 15 minutes late, for reasons outside the freight company\'s control.',
     measures: [
@@ -170,13 +239,33 @@ export const SOURCES = {
 };
 
 export function apiUrl(table, theme = 'performance') {
-  const first = String(table).split(/[,\s–]+/)[0];
-  return `${API}/${theme}/${first}`;
+  return `${API}/${theme}/${table}`;
 }
 
+function linkTable(id) {
+  const t = TABLES[id];
+  return t ? `<a href="${t[1]}" target="_blank" rel="noopener">table ${id}</a>` : `table ${id}`;
+}
+
+// Plain text, for copying into copy. Includes the web address of ORR's table.
 export function citation(key, periodText) {
   const s = SOURCES[key];
-  return `Source: Office of Rail and Road, table ${s.table} (${s.name})${periodText ? `, ${periodText}` : ''}. Open Government Licence.`;
+  const first = TABLES[s.tables[0]];
+  return `Source: Office of Rail and Road, table ${s.table} (${s.name})${periodText ? `, ${periodText}` : ''}. ${first ? first[1] : ''} Open Government Licence.`.replace('  ', ' ');
+}
+
+// The same, with each table number linked, for showing under a chart.
+export function sourceHtml(key, periodText, escFn) {
+  const s = SOURCES[key];
+  const topic = TOPICS[s.topic];
+  return `Source: Office of Rail and Road, ${s.tables.map(linkTable).join(', ')} (${escFn(s.name)})${periodText ? `, ${escFn(periodText)}` : ''}. `
+    + (topic ? `<a href="${topic.quality}" target="_blank" rel="noopener">How ORR measures this</a>.` : '');
+}
+
+// Links to every table a source draws on, for the "check it" lists.
+export function tableList(ids) {
+  return ids.filter((id) => TABLES[id]).map((id) =>
+    `<li><a href="${TABLES[id][1]}" target="_blank" rel="noopener">ORR table ${id}: ${TABLES[id][0]}</a></li>`).join('');
 }
 
 export const GLOSSARY = [

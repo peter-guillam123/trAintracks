@@ -176,7 +176,13 @@ select, input[type="search"], input[type="text"] {
 
 /* chart card footer */
 .chart-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-.source { font-size: .8rem; color: var(--ink-2); flex: 1 1 260px; margin: 0; }
+.source { font-size: .82rem; color: var(--ink-2); flex: 1 1 260px; margin: 0; }
+.source a { color: var(--link); }
+.checklist { padding-left: 1.2em; }
+.checklist li { margin: 4px 0; }
+.checklist a { display: inline-block; padding: 4px 0; }
+.lead .where { font-size: .85rem; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+.lead .links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 details.explain { margin-top: 10px; font-size: .9rem; }
 details.explain summary { cursor: pointer; color: var(--link); min-height: 32px; display: flex; align-items: center; }
 details.explain .body { padding: 6px 0 2px; color: var(--ink); }

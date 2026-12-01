@@ -1,5 +1,6 @@
 import { load, at, points, periodLong, periodEnd, periodShort, fmt, esc, meta } from '../data.js';
 import { h, chartCard, delta, mount } from '../ui.js';
+import { TABLES } from '../sources.js';
 import { lineChart, sparkline } from '../charts.js';
 import { METRICS, yearSeries } from '../metrics.js';
 
@@ -7,6 +8,11 @@ const KIND = {
   record: 'Record', worse: 'Getting worse', better: 'Getting better', blame: 'Who caused it',
   network: 'Network Rail', station: 'Stations', usage: 'Passenger numbers',
 };
+
+// Table numbers mentioned in a flag's "where to find it" note, e.g. 3124 or 3182b.
+function tablesIn(text) {
+  return [...new Set([...(text || '').matchAll(/table (\d{4}[a-c]?)/g)].map((m) => m[1]))].filter((id) => TABLES[id]);
+}
 
 export default async function overview(root) {
   const [ops, leads] = await Promise.all([load('operators.json'), load('leads.json')]);
@@ -64,7 +70,11 @@ export default async function overview(root) {
       <span class="tag">${esc(KIND[l.kind] || l.kind)}</span>
       <h3>${esc(l.title)}</h3>
       <p>${esc(l.body)}</p>
-      <a class="go" href="${esc(l.link)}">Check the chart <span aria-hidden="true">→</span></a>
+      <div class="links">
+        <a class="go" href="${esc(l.link)}">Check the chart <span aria-hidden="true">→</span></a>
+        ${tablesIn(l.where).map((id) => `<a class="go" href="${TABLES[id][1]}" target="_blank" rel="noopener">ORR table ${id} <span class="sr-only">(opens ORR's site)</span><span aria-hidden="true">↗</span></a>`).join('')}
+      </div>
+      ${l.where ? `<p class="where"><strong>Find it in ORR's data:</strong> ${esc(l.where)}</p>` : ''}
     </li>`).join('') || '<li class="empty">No flags of this kind this period.</li>';
   };
   for (const k of ['all', ...kinds]) {

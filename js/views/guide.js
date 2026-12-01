@@ -1,6 +1,6 @@
 import { esc } from '../data.js';
 import { h } from '../ui.js';
-import { SOURCES, GLOSSARY, apiUrl } from '../sources.js';
+import { GLOSSARY, TABLES, TOPICS } from '../sources.js';
 
 export default async function guide(root) {
   root.appendChild(h(`<div class="prose">
@@ -18,8 +18,11 @@ export default async function guide(root) {
     <p>On an operator's page, the "this year against earlier years" chart puts each year side by side, period by period. If this autumn's line sits well below earlier autumns, the bad run is more than leaf-fall.</p>
     <h3>Worst stations and routes</h3>
     <p>Use <a href="#/stations">Stations</a> with "Busy only" switched on, and sort by Time to 3, cancellations or the change on last year. For a stretch of track, use <a href="#/network">Network Rail routes</a>, which shows whether Network Rail or the operators are causing the delay.</p>
+    <h3>Checking a figure at source</h3>
+    <p>Under every chart, the table number links to ORR's page for that table, where you can see the full table and download it. "About this data, and where to check it" lists every table the chart uses and ORR's notes on the method. Each flag on the overview names the ORR table, and the rows and periods to look at.</p>
+    <p>Figures the dashboard works out itself, such as 13-period station averages, sums of delay minutes or changes on a year earlier, are labelled as our calculations. The CSV under each chart gives the exact numbers, so you can redo the sum.</p>
     <h3>Quoting a figure</h3>
-    <p>Every chart has a source line you can copy and a CSV of exactly what it shows. Give the period and its dates ("the four weeks to 17 October"), and say whether a figure is for one period or a 13-period average.</p>
+    <p>"Copy source" gives a line naming the ORR table, with its web address. Give the period and its dates ("the four weeks to 17 October"), and say whether a figure is for one period or a 13-period average.</p>
 
     <h2>Traps</h2>
     <ul>
@@ -36,10 +39,14 @@ export default async function guide(root) {
     <h2>Words and measures</h2>
     <dl>${GLOSSARY.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
 
-    <h2>The tables</h2>
-    <dl>${Object.values(SOURCES).map((s) => `<dt>${esc(s.name)} (table ${esc(s.table)})</dt>
-      <dd>${esc(s.what)} <em>${esc(s.freq)}</em> <a href="${apiUrl(s.table, s.theme)}" target="_blank" rel="noopener">Raw data</a></dd>`).join('')}</dl>
-    <p>All ORR tables: <a href="https://api.dataportal.orr.gov.uk/">ORR data API</a> and the <a href="https://dataportal.orr.gov.uk/">ORR data portal</a>, which also has quality reports explaining each measure in full.</p>
+    <h2 id="tables">Every ORR table used here</h2>
+    <p>Each link opens ORR's own page for the table, which shows it in full and has buttons to download it as Excel or CSV. Station footfall tables download as spreadsheets.</p>
+    <ul class="checklist">${Object.entries(TABLES).map(([id, [name, url]]) =>
+      `<li><a href="${url}" target="_blank" rel="noopener">Table ${esc(id)}: ${esc(name)}</a></li>`).join('')}</ul>
+    <h3>ORR's notes on how the figures are made</h3>
+    <ul class="checklist">${Object.values(TOPICS).map((t) =>
+      `<li><a href="${t.url}" target="_blank" rel="noopener">${esc(t.name)}</a> · <a href="${t.quality}" target="_blank" rel="noopener">quality report (PDF)</a></li>`).join('')}</ul>
+    <p>Everything is also on <a href="https://api.dataportal.orr.gov.uk/" target="_blank" rel="noopener">ORR's data API</a>, which is where this dashboard fetches it. Station positions come from the DfT's <a href="https://beta-naptan.dft.gov.uk/" target="_blank" rel="noopener">NaPTAN</a> register.</p>
 
     <h2>Not here yet</h2>
     <p>These open sources would add detail but need an account or a longer build:</p>
