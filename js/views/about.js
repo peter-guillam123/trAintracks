@@ -1,0 +1,29 @@
+import { h } from '../ui.js';
+
+export default async function about(root) {
+  root.appendChild(h(`<div class="prose">
+    <h1>About trAintracks</h1>
+    <p class="lede">A dashboard of official rail figures, built to help the Guardian's transport correspondent find and check stories about how the railway is performing. It covers punctuality, cancellations, who caused delays, Network Rail routes, stations, passengers and freight.</p>
+
+    <h2>What it is</h2>
+    <p>It is a reporting tool, not a live departure board. It shows the patterns behind the headlines: which operators and routes are getting worse, who the industry blames for delays, and which stations people are using more or less.</p>
+    <p>Every chart says what it shows, where the figures come from and what to watch for. Each one can be shown as a table, downloaded as a CSV, and cited with a copyable source line.</p>
+
+    <h2>How it is made</h2>
+    <p>A Python script fetches 25 tables from the Office of Rail and Road's open API, plus ORR's yearly station usage spreadsheets. It tidies them into small files that the page reads. A GitHub Action is set up to run the script once a week and save any new figures.</p>
+    <p>The page is plain HTML, CSS and JavaScript with no outside libraries. The charts are drawn by hand so that they work with a keyboard and a screen reader, and on a phone. Station map positions come from the Department for Transport's NaPTAN register, matched to ORR's station names once and saved.</p>
+    <p>The "Worth a look" flags are simple rules run on each update: records, the biggest changes on a year earlier, and outliers among busy stations. They are prompts, not findings.</p>
+    <p>The code is on <a href="https://github.com/peter-guillam123/trAintracks">GitHub</a>.</p>
+
+    <h2>Diary</h2>
+    <ol class="diary" reversed>
+      <li class="milestone">
+        <div class="when">1 December 2026 <span class="ms">Milestone</span></div>
+        <h3>First version</h3>
+        <p>Built the first version from ORR's open API. We checked the starting brief against the source. ORR does run the API it describes, and the table numbers for delay causes (3184) and station punctuality (3130a and 3130b) are right. Most of the 31 tables in the API go back to 2019 or earlier. Station punctuality starts in April 2023, and the split of journeys between public and private operators in April 2024.</p>
+        <p>ORR's tables give no station positions, so we matched all 2,599 stations by name to the DfT's NaPTAN register. A handful needed hand-made rules (Lincoln is "Lincoln Central" in NaPTAN, for instance).</p>
+        <p>Chose to leave out sources that need accounts (train-by-train history, Network Rail feeds) until this version has been used for a while.</p>
+      </li>
+    </ol>
+  </div>`));
+}
