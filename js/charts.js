@@ -394,56 +394,305 @@ export function sparkline(values, { w = 180, h = 36, color = 'var(--s1)' } = {})
 }
 
 // ------------------------------------------------------------ dot map
-// points [{x (easting), y (northing), v, label, id, r}], color(v), onPick(p), tipHtml(p)
+// A zoomable map of stations, drawn from British National Grid positions.
+// points [{x (easting), y (northing), v, label, id, r, weight}], color(v), order(a, b),
+// onPick(p), tipHtml(p), highlight (Set of ids), view (object kept between redraws),
+// fit ('highlight' | 'points' | null): zoom to show those points.
+const E0 = 130000, E1 = 660000, N0 = 0, N1 = 980000;
+const MAX_ZOOM = 24;
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export function dotMap(container, opts) {
-  const draw = () => {
-    container.innerHTML = '';
-    const W = widthOf(container);
-    const E0 = 130000, E1 = 660000, N0 = 0, N1 = 980000;
-    const H = Math.round(W * ((N1 - N0) / (E1 - E0)));
-    const k = W / (E1 - E0);
-    const X = (e) => (e - E0) * k;
-    const Y = (n) => (N1 - n) * k;
-    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opts.label || 'Map of stations' });
-    const pts = opts.points.filter((p) => p.x != null && p.y != null);
-    // draw stations without a value first (as faint dots), then by value so extremes sit on top
-    const sorted = [...pts].sort((a, b) => (a.v == null ? -1 : b.v == null ? 1 : opts.order ? opts.order(a, b) : 0));
-    const base = Math.max(1.8, W / 210);
-    const nodes = [];
-    for (const p of sorted) {
-      const r = (p.r || 1) * base;
-      const c = el('circle', {
-        cx: X(p.x).toFixed(1), cy: Y(p.y).toFixed(1), r: r.toFixed(2),
-        fill: p.v == null ? 'var(--line-strong)' : opts.color(p.v), opacity: p.v == null ? 0.5 : 0.95,
-      }, svg);
-      if (opts.selected && p.id === opts.selected) c.setAttribute('class', 'sel');
-      nodes.push([p, X(p.x), Y(p.y)]);
+  const view = opts.view || {};
+  let W, H, base, svg, g, labelsG, ring, nodes, hl;
+
+  const X = (e) => (e - E0) * (W / (E1 - E0));
+  const Y = (n) => (N1 - n) * (W / (E1 - E0));
+  const clamp = () => {
+    view.k = Math.min(MAX_ZOOM, Math.max(1, view.k));
+    // keep some of the map on screen
+    const minX = W - W * view.k - W * 0.2, minY = H - H * view.k - H * 0.2;
+    view.tx = Math.min(W * 0.2, Math.max(minX, view.tx));
+    view.ty = Math.min(H * 0.2, Math.max(minY, view.ty));
+  };
+  const toScreen = (px, py) => [px * view.k + view.tx, py * view.k + view.ty];
+
+  function fitTo(pts) {
+    if (!pts.length) return;
+    const xs = pts.map((p) => X(p.x)), ys = pts.map((p) => Y(p.y));
+    let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const pad = 40;
+    const k = Math.min(MAX_ZOOM, Math.max(1, Math.min((W - 2 * pad) / Math.max(x1 - x0, 1), (H - 2 * pad) / Math.max(y1 - y0, 1))));
+    const kk = pts.length === 1 ? 8 : Math.min(k, 14);
+    return { k: kk, tx: W / 2 - ((x0 + x1) / 2) * kk, ty: H / 2 - ((y0 + y1) / 2) * kk };
+  }
+
+  function apply() {
+    clamp();
+    g.setAttribute('transform', `translate(${view.tx.toFixed(1)} ${view.ty.toFixed(1)}) scale(${view.k.toFixed(4)})`);
+    // dots grow a little as you zoom, but much less than the map does
+    const shrink = Math.pow(view.k, 0.65);
+    for (const n of nodes) n.el.setAttribute('r', (n.r / shrink).toFixed(3));
+    if (ring.dataset.id) moveRing(nodes.find((n) => n.p.id === ring.dataset.id));
+    scheduleLabels();
+    container.querySelector('.zoom-level')?.replaceChildren(document.createTextNode(view.k > 1.05 ? `Zoom ×${view.k.toFixed(1)}` : 'Whole of Great Britain'));
+    svg.style.touchAction = view.k > 1.05 ? 'none' : 'pan-x pan-y';
+  }
+
+  function animateTo(target) {
+    if (!target) return;
+    const token = (view.anim = (view.anim || 0) + 1); // a newer movement cancels this one
+    view.goal = { ...target };
+    if (reduceMotion()) { Object.assign(view, target); apply(); return; }
+    const from = { k: view.k, tx: view.tx, ty: view.ty };
+    const t0 = performance.now();
+    const step = (t) => {
+      if (view.anim !== token || !svg.isConnected) return;
+      const u = Math.min(1, (t - t0) / 320);
+      const e = 1 - Math.pow(1 - u, 3);
+      view.k = from.k + (target.k - from.k) * e;
+      view.tx = from.tx + (target.tx - from.tx) * e;
+      view.ty = from.ty + (target.ty - from.ty) * e;
+      apply();
+      if (u < 1) requestAnimationFrame(step); else view.goal = null;
+    };
+    requestAnimationFrame(step);
+  }
+
+  function zoomAt(factor, sx, sy) {
+    const k = Math.min(MAX_ZOOM, Math.max(1, view.k * factor));
+    const f = k / view.k;
+    view.tx = sx - (sx - view.tx) * f;
+    view.ty = sy - (sy - view.ty) * f;
+    view.k = k;
+  }
+
+  // Station names: highlighted ones always, others once zoomed in, busiest first.
+  let labelTimer;
+  function scheduleLabels() { clearTimeout(labelTimer); labelTimer = setTimeout(drawLabels, 60); }
+  function drawLabels() {
+    labelsG.replaceChildren();
+    const boxes = [];
+    const fits = (b) => !boxes.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
+    const inView = nodes.map((n) => ({ n, s: toScreen(n.px, n.py) }))
+      .filter(({ s }) => s[0] > -20 && s[0] < W + 20 && s[1] > -10 && s[1] < H + 10);
+    const want = inView.filter(({ n }) => hl.has(n.p.id)).sort((a, b) => (b.n.p.weight || 0) - (a.n.p.weight || 0))
+      .concat(view.k >= 2.2 ? inView.filter(({ n }) => !hl.has(n.p.id) && n.p.weight).sort((a, b) => b.n.p.weight - a.n.p.weight) : []);
+    const limit = hl.size + Math.round(10 * view.k);
+    let count = 0;
+    for (const { n, s } of want) {
+      if (count >= limit) break;
+      const strong = hl.has(n.p.id);
+      const w = n.p.label.length * (strong ? 6.8 : 6.2) + 6;
+      const b = { x: s[0] + 6, y: s[1] - 8, w, h: 15 };
+      if (b.x + w > W) b.x = s[0] - 6 - w;
+      if (!fits(b)) continue; // searched-for stations queue first, so they win any clash
+      boxes.push(b);
+      const t = el('text', { x: b.x + (b.x < s[0] ? w - 3 : 3), y: s[1] + 4, class: `maplabel${strong ? ' strong' : ''}`, 'text-anchor': b.x < s[0] ? 'end' : 'start' }, labelsG);
+      t.textContent = n.p.label;
+      count++;
     }
-    // nearest-point hover (dots are small; don't make people aim)
-    const nearest = (px, py) => {
+  }
+
+  function moveRing(n) {
+    if (!n) { ring.setAttribute('visibility', 'hidden'); return; }
+    const [sx, sy] = toScreen(n.px, n.py);
+    ring.setAttribute('cx', sx); ring.setAttribute('cy', sy); ring.setAttribute('visibility', 'visible');
+    ring.dataset.id = n.p.id;
+  }
+
+  const draw = () => {
+    // Not laid out yet: wait for the resize observer, or a stand-in width would
+    // knock the saved zoom position out of place.
+    if (!container.clientWidth) return;
+    container.innerHTML = '';
+    W = widthOf(container);
+    H = Math.round(W * ((N1 - N0) / (E1 - E0)));
+    if (view.W && view.W !== W) { const f = W / view.W; view.tx *= f; view.ty *= f; }
+    view.W = W;
+    if (view.k == null) Object.assign(view, { k: 1, tx: 0, ty: 0 });
+    hl = opts.highlight || new Set();
+    base = Math.max(1.8, W / 210);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'map-frame';
+    svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', tabindex: 0,
+      'aria-label': `${opts.label || 'Map of stations'} Use plus and minus to zoom, arrow keys to move, and 0 to see all of Great Britain.` });
+    const clipId = `clip-${Math.random().toString(36).slice(2, 8)}`;
+    const defs = el('defs', {}, svg);
+    el('rect', { width: W, height: H }, el('clipPath', { id: clipId }, defs));
+    const clipped = el('g', { 'clip-path': `url(#${clipId})` }, svg);
+    g = el('g', {}, clipped);
+    const pts = opts.points.filter((p) => p.x != null && p.y != null);
+    const sorted = [...pts].sort((a, b) => {
+      const ha = hl.has(a.id), hb = hl.has(b.id);
+      if (ha !== hb) return ha ? 1 : -1;
+      if (a.v == null) return -1;
+      if (b.v == null) return 1;
+      return opts.order ? opts.order(a, b) : 0;
+    });
+    nodes = sorted.map((p) => {
+      const r = (p.r || 1) * base * (hl.has(p.id) ? 1.5 : 1);
+      const elc = el('circle', {
+        cx: X(p.x).toFixed(1), cy: Y(p.y).toFixed(1), r: r.toFixed(2),
+        fill: p.v == null ? 'var(--line-strong)' : opts.color(p.v),
+        opacity: hl.size && !hl.has(p.id) ? 0.35 : (p.v == null ? 0.5 : 0.95),
+        class: hl.has(p.id) ? 'hl' : null,
+        'vector-effect': 'non-scaling-stroke',
+      }, g);
+      return { p, el: elc, r, px: X(p.x), py: Y(p.y) };
+    });
+    labelsG = el('g', { class: 'maplabels', 'aria-hidden': 'true' }, clipped);
+    ring = el('circle', { r: 9, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2, visibility: 'hidden' }, svg);
+
+    // nearest point to the pointer, so small dots don't need careful aiming
+    const nearest = (sx, sy) => {
       let best = null, bd = Infinity;
       for (const n of nodes) {
-        const d = (n[1] - px) ** 2 + (n[2] - py) ** 2;
+        const [x, y] = toScreen(n.px, n.py);
+        const d = (x - sx) ** 2 + (y - sy) ** 2;
         if (d < bd) { bd = d; best = n; }
       }
-      return bd < (14 * W / 400) ** 2 ? best : null;
+      return bd < 16 ** 2 ? best : null;
     };
-    const ring = el('circle', { r: 7, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2, visibility: 'hidden' }, svg);
+    const local = (e) => {
+      const r = svg.getBoundingClientRect();
+      return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H];
+    };
+
+    // drag to pan, pinch to zoom
+    const pointers = new Map();
+    let drag = null, pinch = null, moved = false;
+    svg.addEventListener('pointerdown', (e) => {
+      pointers.set(e.pointerId, local(e));
+      moved = false;
+      if (e.pointerType === 'touch' && view.k <= 1.05 && pointers.size < 2) return; // let the page scroll
+      svg.setPointerCapture(e.pointerId);
+      if (pointers.size === 1) drag = { start: local(e), tx: view.tx, ty: view.ty };
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: view.k, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] };
+        drag = null;
+      }
+    });
     svg.addEventListener('pointermove', (e) => {
-      const r = svg.getBoundingClientRect();
-      const n = nearest(((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H);
-      if (!n) { ring.setAttribute('visibility', 'hidden'); hideTip(); svg.style.cursor = ''; return; }
-      ring.setAttribute('cx', n[1]); ring.setAttribute('cy', n[2]); ring.setAttribute('visibility', 'visible');
+      const p = local(e);
+      if (pointers.has(e.pointerId)) pointers.set(e.pointerId, p);
+      if (pinch && pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        zoomAt((pinch.k * d / pinch.d) / view.k, pinch.mid[0], pinch.mid[1]);
+        moved = true; hideTip(); apply(); return;
+      }
+      if (drag) {
+        const dx = p[0] - drag.start[0], dy = p[1] - drag.start[1];
+        if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+        if (moved) { view.tx = drag.tx + dx; view.ty = drag.ty + dy; hideTip(); apply(); svg.style.cursor = 'grabbing'; return; }
+      }
+      const n = nearest(...p);
+      if (!n) { moveRing(null); ring.dataset.id = ''; hideTip(); svg.style.cursor = view.k > 1.05 ? 'grab' : ''; return; }
+      moveRing(n);
       svg.style.cursor = 'pointer';
-      showTip(opts.tipHtml(n[0]), e.clientX, e.clientY);
+      showTip(opts.tipHtml(n.p), e.clientX, e.clientY);
     });
-    svg.addEventListener('pointerleave', () => { ring.setAttribute('visibility', 'hidden'); hideTip(); });
+    const end = (e) => {
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinch = null;
+      if (pointers.size === 0) drag = null;
+      svg.style.cursor = '';
+    };
+    svg.addEventListener('pointerup', (e) => {
+      const wasDrag = moved;
+      end(e);
+      if (!wasDrag && e.pointerType !== 'touch') {
+        const n = nearest(...local(e));
+        if (n && opts.onPick) opts.onPick(n.p);
+      }
+    });
+    svg.addEventListener('pointercancel', end);
+    svg.addEventListener('pointerleave', () => { moveRing(null); ring.dataset.id = ''; hideTip(); });
+    // a tap on a phone opens the station, if it was a tap and not a pinch
     svg.addEventListener('click', (e) => {
-      const r = svg.getBoundingClientRect();
-      const n = nearest(((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H);
-      if (n && opts.onPick) opts.onPick(n[0]);
+      if (e.pointerType === 'touch' || (e.detail && 'ontouchstart' in window)) {
+        if (moved) return;
+        const n = nearest(...local(e));
+        if (n && opts.onPick) opts.onPick(n.p);
+      }
     });
-    container.appendChild(svg);
+    svg.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      const [sx, sy] = local(e);
+      const target = { k: view.k, tx: view.tx, ty: view.ty };
+      const saved = { ...view };
+      zoomAt(2, sx, sy); clamp();
+      Object.assign(target, { k: view.k, tx: view.tx, ty: view.ty });
+      Object.assign(view, saved);
+      animateTo(target);
+    });
+    // Trackpad pinch arrives as a wheel event with ctrl held; plain scrolling is left to the page.
+    svg.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const [sx, sy] = local(e);
+      zoomAt(Math.exp(-e.deltaY / 120), sx, sy);
+      apply();
+    }, { passive: false });
+    svg.addEventListener('keydown', (e) => {
+      const step = W * 0.12;
+      const keys = {
+        ArrowLeft: () => { view.tx += step; }, ArrowRight: () => { view.tx -= step; },
+        ArrowUp: () => { view.ty += step; }, ArrowDown: () => { view.ty -= step; },
+        '+': () => zoomAt(1.6, W / 2, H / 2), '=': () => zoomAt(1.6, W / 2, H / 2),
+        '-': () => zoomAt(1 / 1.6, W / 2, H / 2), 0: () => Object.assign(view, { k: 1, tx: 0, ty: 0 }),
+      };
+      if (!keys[e.key]) return;
+      e.preventDefault();
+      keys[e.key]();
+      apply();
+      announce(view.k > 1.05 ? `Map zoomed ×${view.k.toFixed(1)}` : 'Whole of Great Britain');
+    });
+
+    // zoom buttons
+    const bar = document.createElement('div');
+    bar.className = 'map-tools';
+    bar.innerHTML = `<button type="button" class="btn" data-z="in" aria-label="Zoom in">+</button>
+      <button type="button" class="btn" data-z="out" aria-label="Zoom out">−</button>
+      <button type="button" class="btn" data-z="all">Whole of Great Britain</button>
+      <span class="zoom-level" aria-live="polite"></span>`;
+    bar.addEventListener('click', (e) => {
+      const z = e.target.closest('button')?.dataset.z;
+      if (!z) return;
+      if (view.goal) Object.assign(view, view.goal); // build on where the last click was heading
+      const saved = { ...view };
+      if (z === 'in') zoomAt(1.8, W / 2, H / 2);
+      if (z === 'out') zoomAt(1 / 1.8, W / 2, H / 2);
+      if (z === 'all') Object.assign(view, { k: 1, tx: 0, ty: 0 });
+      clamp();
+      const target = { k: view.k, tx: view.tx, ty: view.ty };
+      Object.assign(view, saved);
+      animateTo(target);
+    });
+    wrap.append(bar, svg);
+    container.appendChild(wrap);
+    container.appendChild(Object.assign(document.createElement('p'), {
+      className: 'map-hint',
+      textContent: matchMedia('(pointer: coarse)').matches
+        ? 'Pinch or use + and − to zoom. Once zoomed in, drag with one finger to move. Tap a dot to open that station.'
+        : 'Zoom with + and −, a trackpad pinch or a double-click. Drag to move around. Select a dot to open that station.',
+    }));
+
+    apply();
+    if (opts.fit && !view.fitted) {
+      view.fitted = true;
+      const target = opts.fit === 'highlight' ? fitTo(pts.filter((p) => hl.has(p.id))) : fitTo(pts);
+      if (target) {
+        const saved = { ...view };
+        Object.assign(view, target); clamp();
+        const t = { k: view.k, tx: view.tx, ty: view.ty };
+        Object.assign(view, saved);
+        animateTo(t);
+      }
+    }
   };
   draw();
   observe(container, draw);

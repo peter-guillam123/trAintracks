@@ -86,9 +86,39 @@ export default async function stations(root, { params }) {
     <p class="lede">Punctuality and cancellations at all ${data.stations.length.toLocaleString('en-GB')} stations in ORR's figures, plus how many people use each one. Punctuality runs to ${esc(periodShort(data.end))}; footfall to the year ending March ${lastYear + 1}. Select a station for its history and the operators that call there.</p>
   </div>`));
 
+  // ---- find a station (searches every station, whatever the filters)
   const searchId = nextId('q');
+  const finder = h(`<section class="finder card" aria-labelledby="${searchId}-l">
+    <label id="${searchId}-l" for="${searchId}" class="finder-label">Find a station</label>
+    <input type="search" id="${searchId}" placeholder="Type a name or three-letter code, such as Leeds or LDS" value="${esc(state.q)}" autocomplete="off" aria-describedby="${searchId}-n">
+    <p class="finder-note" id="${searchId}-n" aria-live="polite">Searches all ${data.stations.length.toLocaleString('en-GB')} stations. The map zooms to the ones that match.</p>
+    <ul class="finder-results"></ul>
+  </section>`);
+  const input = finder.querySelector('input');
+  const note = finder.querySelector('.finder-note');
+  const results = finder.querySelector('.finder-results');
+  root.appendChild(finder);
+
+  const norm = (x) => x.toLowerCase().replace(/[’'.]/g, '').replace(/[-&]/g, ' ').replace(/\s+/g, ' ').trim();
+  const weight = (s) => (s.u ? s.u[s.u.length - 1] || 0 : 0);
+  function matches(q) {
+    const nq = norm(q);
+    if (!nq) return [];
+    const scored = [];
+    for (const s of data.stations) {
+      const n = norm(s.n);
+      const code = (s.c || '').toLowerCase();
+      let rank = null;
+      if (n === nq || code === nq) rank = 0;
+      else if (n.startsWith(nq)) rank = 1;
+      else if (n.split(' ').some((w) => w.startsWith(nq))) rank = 2;
+      else if (n.includes(nq)) rank = 3;
+      if (rank != null) scored.push([rank, -weight(s), s]);
+    }
+    return scored.sort((x, y) => x[0] - y[0] || x[1] - y[1]).map((x) => x[2]);
+  }
+
   const controls = h('<div class="controls"></div>');
-  const search = h(`<label class="control" for="${searchId}">Find a station<input type="search" id="${searchId}" placeholder="Name or code, e.g. Leeds or LDS" value="${esc(state.q)}" autocomplete="off"></label>`);
   controls.append(
     seg('Map and table show', Object.entries(MAP).map(([k, m]) => [k, m.short]), state.metric, (v) => {
       state.metric = v;
@@ -98,12 +128,18 @@ export default async function stations(root, { params }) {
     }),
     select('Region', [['', 'All of Great Britain'], ...regions.map((r) => [r, r])], state.region, (v) => { state.region = v; update(); }),
     seg('Stations', [['busy', 'Busy only'], ['all', 'All']], state.busy ? 'busy' : 'all', (v) => { state.busy = v === 'busy'; update(); }),
-    search,
   );
   let t;
-  search.querySelector('input').addEventListener('input', (e) => {
+  input.addEventListener('input', () => {
     clearTimeout(t);
-    t = setTimeout(() => { state.q = e.target.value.trim(); update(false); }, 200);
+    t = setTimeout(() => { state.q = input.value.trim(); update(); }, 220);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const m = matches(input.value.trim());
+    if (m.length && (m.length === 1 || norm(m[0].n) === norm(input.value) || (m[0].c || '').toLowerCase() === input.value.trim().toLowerCase())) {
+      location.hash = `#/station/${m[0].id}`;
+    }
   });
   root.appendChild(controls);
   root.appendChild(h(`<p class="note" style="color:var(--ink-2);font-size:.9rem">"Busy only" keeps stations with at least ${BUSY.toLocaleString('en-GB')} scheduled stops a year (about 55 a day), where the percentages are steadier. Year figures are our averages of ORR's latest 13 periods, weighted by scheduled stops.</p>`));
@@ -111,12 +147,14 @@ export default async function stations(root, { params }) {
   const holder = h('<div class="map-wrap"></div>');
   root.appendChild(holder);
   let mapCard, tableCard, table;
+  const mapView = {}; // zoom and position, kept while you change measure
+  let lastFocus = null;
+  const MAX_HIGHLIGHT = 60;
 
-  function filtered(includeSearch = true) {
-    const q = state.q.toLowerCase();
+  function filtered() {
+    if (state.q) return matches(state.q);
     return data.stations.filter((s) => (!state.region || s.r === state.region)
-      && (!state.busy || (s.yss != null && s.yss >= BUSY))
-      && (!includeSearch || !q || s.n.toLowerCase().includes(q) || (s.c && s.c.toLowerCase() === q)));
+      && (!state.busy || (s.yss != null && s.yss >= BUSY)));
   }
 
   function rowOf(s) {
@@ -128,37 +166,62 @@ export default async function stations(root, { params }) {
     };
   }
 
-  function update(redrawMap = true) {
+  function update() {
     setParams({
       map: state.metric === 't3' ? null : state.metric, region: state.region || null, busy: state.busy ? null : 'all',
       q: state.q || null, sort: state.sort === 't3' ? null : state.sort, dir: state.dir,
     });
     const m = MAP[state.metric];
     const list = filtered();
-    if (redrawMap || !mapCard) {
-      const pts = filtered(false).map((s) => {
-        const v = m.v(s);
-        let r = 1;
-        if (m.size && v) r = Math.max(0.7, Math.min(3.2, 0.5 + Math.log10(v) / 2.6));
-        return { x: s.x, y: s.y, v, id: s.id, label: s.n, r, s };
-      });
-      mapCard = chartCard({
-        title: `${m.label}${state.region ? `, ${state.region}` : ''}`,
-        what: `${esc(m.note)} Grey dots have no figure. Hover for a station, or select it to open its page.`,
-        scale: `<div class="scale" aria-hidden="true">${m.key.map(([t, c]) => `<span><span class="ramp"><span style="background:${c}"></span></span> ${esc(t)}</span>`).join('')}</div>`,
-        source: state.metric.startsWith('usage') ? 'usage' : 'stations',
-        period: state.metric.startsWith('usage') ? `${fyLabel(lastYear)}` : `13 periods to ${periodShort(data.end)}`,
-        render: (c) => {
-          c.classList.add('dotmap');
-          dotMap(c, {
-            points: pts, color: m.color, order: m.order,
-            label: `Map of ${pts.length} stations coloured by ${m.label}. The same figures are in the table.`,
-            tipHtml: (p) => `<div class="t-head">${esc(p.label)}</div><div class="t-row"><span>${esc(m.label)}</span><b>${esc(p.v == null ? 'no figure' : m.fmt(p.v))}</b></div>${p.s.r ? `<div class="t-row"><span>${esc(p.s.r)}</span></div>` : ''}`,
-            onPick: (p) => { location.hash = `#/station/${p.id}`; },
-          });
-        },
-      });
+    const found = state.q ? list : [];
+    const hl = new Set(found.length <= MAX_HIGHLIGHT ? found.map((s) => s.id) : []);
+
+    // search feedback and quick links
+    if (!state.q) {
+      note.textContent = `Searches all ${data.stations.length.toLocaleString('en-GB')} stations. The map zooms to the ones that match.`;
+      results.replaceChildren();
+    } else {
+      note.textContent = !found.length ? `No station matches "${state.q}". Try part of the name.`
+        : `${found.length.toLocaleString('en-GB')} station${found.length === 1 ? ' matches' : 's match'}${hl.size ? `. The map has zoomed to ${found.length === 1 ? 'it' : 'them'}` : '. Type more to narrow it down'}. Press Enter to open the top match.`;
+      results.innerHTML = found.slice(0, 8).map((s) => `<li><a href="#/station/${s.id}">${esc(s.n)}${s.c ? ` <span>${esc(s.c)}</span>` : ''}</a></li>`).join('');
     }
+
+    // where the map should look
+    const focus = `${state.q}|${state.region}`;
+    let fit = null;
+    if (focus !== lastFocus) {
+      mapView.fitted = false;
+      if (hl.size) fit = 'highlight';
+      else if (state.region) fit = 'points';
+      else if (lastFocus !== null) Object.assign(mapView, { k: 1, tx: 0, ty: 0 });
+      lastFocus = focus;
+    }
+
+    const base = data.stations.filter((s) => (!state.region || s.r === state.region) && (!state.busy || (s.yss != null && s.yss >= BUSY)));
+    const shown = new Set(base.map((s) => s.id));
+    const mapStations = base.concat(found.filter((s) => !shown.has(s.id)));
+    const pts = mapStations.map((s) => {
+      const v = m.v(s);
+      let r = 1;
+      if (m.size && v) r = Math.max(0.7, Math.min(3.2, 0.5 + Math.log10(v) / 2.6));
+      return { x: s.x, y: s.y, v, id: s.id, label: s.n, r, s, weight: weight(s) };
+    });
+    mapCard = chartCard({
+      title: `${m.label}${state.region ? `, ${state.region}` : ''}`,
+      what: `${esc(m.note)} Grey dots have no figure. Hover for a station, or select it to open its page.`,
+      scale: `<div class="scale" aria-hidden="true">${m.key.map(([t2, c]) => `<span><span class="ramp"><span style="background:${c}"></span></span> ${esc(t2)}</span>`).join('')}</div>`,
+      source: state.metric.startsWith('usage') ? 'usage' : 'stations',
+      period: state.metric.startsWith('usage') ? `${fyLabel(lastYear)}` : `13 periods to ${periodShort(data.end)}`,
+      render: (c) => {
+        c.classList.add('dotmap');
+        dotMap(c, {
+          points: pts, color: m.color, order: m.order, highlight: hl, view: mapView, fit,
+          label: `Map of ${pts.length} stations coloured by ${m.label}. The same figures are in the table.`,
+          tipHtml: (p) => `<div class="t-head">${esc(p.label)}</div><div class="t-row"><span>${esc(m.label)}</span><b>${esc(p.v == null ? 'no figure' : m.fmt(p.v))}</b></div>${p.s.r ? `<div class="t-row"><span>${esc(p.s.r)}</span></div>` : ''}`,
+          onPick: (p) => { location.hash = `#/station/${p.id}`; },
+        });
+      },
+    });
     const cols = [
       { key: 'name', label: 'Station', firstDir: 'asc' },
       { key: 'region', label: 'Region', left: true, firstDir: 'asc' },
@@ -172,12 +235,13 @@ export default async function stations(root, { params }) {
     const col = cols.find((c) => c.key === state.sort) || cols[2];
     table = sortableTable({
       columns: cols, rows: list.map(rowOf), limit: 25,
-      sort: { key: col.key, dir: state.dir || col.firstDir || 'desc' },
+      // while searching, keep best matches first until a column is chosen
+      sort: state.q && !state.dir ? {} : { key: col.key, dir: state.dir || col.firstDir || 'desc' },
       href: (r) => `#/station/${r.id}`,
       caption: 'Stations',
       onSort: (s) => { state.sort = s.key; state.dir = s.dir; setParams({ sort: s.key, dir: s.dir }); },
     });
-    tableCard = h(`<section class="card"><h3>${list.length.toLocaleString('en-GB')} stations${state.q ? ` matching "${esc(state.q)}"` : ''}</h3>
+    tableCard = h(`<section class="card"><h3>${list.length.toLocaleString('en-GB')} station${list.length === 1 ? '' : 's'}${state.q ? ` matching "${esc(state.q)}" (filters set aside while searching)` : ''}</h3>
       <p class="what">Sort by any column. Time to 3 and cancellations are for the 13 periods to ${esc(periodShort(data.end))}; "change" compares with the 13 before. Footfall is ORR's estimate of entries and exits.</p></section>`);
     tableCard.appendChild(table);
     const dl = h('<p class="more"><button class="btn" type="button">Download these stations as CSV</button></p>');

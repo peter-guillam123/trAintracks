@@ -17,6 +17,12 @@ export default async function about(root) {
 
     <h2>Diary</h2>
     <ol class="diary" reversed>
+      <li>
+        <div class="when">1 December 2026</div>
+        <h3>A map you can zoom, and a search you can find</h3>
+        <p>The stations map now zooms: buttons, a pinch, a double-click or the keyboard, with station names appearing as you go in, busiest first. On a phone, a swipe still scrolls the page until you have zoomed in, so the map never traps your thumb.</p>
+        <p>The search box moved to the top of the page and now looks through every station, including quiet ones that the "busy only" filter used to hide from it. Typing zooms the map to the matches and names them, and the top matches appear as links.</p>
+      </li>
       <li class="milestone">
         <div class="when">1 December 2026 <span class="ms">Milestone</span></div>
         <h3>Every figure linked to its source</h3>

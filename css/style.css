@@ -272,6 +272,28 @@ th[aria-sort] button.sort { color: var(--ink); }
 }
 .dotmap svg { max-height: 74vh; width: auto; max-width: 100%; margin: 0 auto; }
 .dotmap circle { stroke: var(--surface); stroke-width: .6; }
+.dotmap circle.hl { stroke: var(--ink); stroke-width: 1.6; }
+.map-frame { position: relative; border-radius: 8px; overflow: hidden; background: var(--surface-2); }
+.map-frame svg { user-select: none; -webkit-user-select: none; touch-action: pan-x pan-y; }
+.map-tools { position: absolute; top: 8px; right: 8px; z-index: 2; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 16px); }
+.map-tools .btn { min-width: 44px; min-height: 44px; font-size: 1.05rem; background: var(--surface); box-shadow: var(--shadow); }
+.map-tools .btn[data-z="all"] { font-size: .82rem; }
+.map-tools .zoom-level { font-size: .75rem; color: var(--ink-2); background: var(--surface); border-radius: 6px; padding: 2px 6px; box-shadow: var(--shadow); }
+.map-tools .zoom-level:empty { display: none; }
+.map-hint { font-size: .8rem; color: var(--ink-2); margin: 6px 0 0; }
+.maplabel { font-size: 11px; fill: var(--ink); paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.maplabel.strong { font-weight: 700; font-size: 12px; }
+
+/* find a station */
+.finder { margin: 4px 0 12px; border-left: 6px solid var(--s1); }
+.finder-label { display: block; font-weight: 650; font-size: 1.1rem; margin-bottom: 6px; }
+.finder input { width: 100%; max-width: 560px; font-size: 1.05rem; min-height: 48px; }
+.finder-note { font-size: .88rem; color: var(--ink-2); margin: 8px 0 0; }
+.finder-results { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.finder-results:empty { display: none; }
+.finder-results a { display: inline-flex; gap: 6px; align-items: center; min-height: 40px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; text-decoration: none; background: var(--surface-2); color: var(--ink); font-size: .92rem; }
+.finder-results a:hover { border-color: var(--s1); }
+.finder-results a span { color: var(--ink-2); font-size: .8rem; }
 .dotmap circle.sel { stroke: var(--ink); stroke-width: 2; }
 
 /* station facts */
