@@ -19,6 +19,11 @@ export default async function about(root) {
     <ol class="diary" reversed>
       <li>
         <div class="when">1 December 2026</div>
+        <h3>A name with its own A</h3>
+        <p>The A in the name is now a stretch of track: two rails meeting at the top, with sleepers for crossbars. The same drawing is the browser-tab icon and sits on the card that appears when the link is shared.</p>
+      </li>
+      <li>
+        <div class="when">1 December 2026</div>
         <h3>Online for feedback</h3>
         <p>Published on GitHub Pages so the transport desk can try it on a phone. The figures now update themselves every Wednesday.</p>
       </li>

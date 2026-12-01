@@ -36,7 +36,8 @@ jobs:
       - name: Gather the site files
         run: |
           mkdir _site
-          cp -r index.html css js data _site/
+          cp -r index.html css js data assets _site/
+          rm -rf _site/assets/src
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

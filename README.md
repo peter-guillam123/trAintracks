@@ -34,3 +34,13 @@ Then open http://localhost:8000.
 
 Figures are © ORR under the Open Government Licence. Sums, shares, averages
 and changes are our own calculations and are labelled as such in the page.
+
+## Logo, icons and social card
+
+The A in the name is drawn as track. `assets/favicon.svg` is the browser-tab
+icon and `assets/src/social-card.html` is the card shown when the link is
+shared. After changing either, rebuild the PNGs with:
+
+```bash
+node assets/src/render.js
+```
