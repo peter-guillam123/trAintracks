@@ -175,8 +175,14 @@ select, input[type="search"], input[type="text"] {
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
 
 /* chart card footer */
-.chart-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-.source { font-size: .82rem; color: var(--ink-2); flex: 1 1 260px; margin: 0; }
+.chart-foot { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.source { font-size: .82rem; color: var(--ink-2); flex: 1 1 220px; margin: 0; }
+.chart-foot .actions { display: flex; gap: 6px; flex: none; }
+.chart-foot .actions .btn { font-size: .82rem; padding: 4px 10px; background: transparent; border-color: var(--line-strong); }
+.chart-foot .actions .btn:hover { background: var(--surface-2); }
+.cite { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+.cite p { margin: 0 0 6px; }
+.cite-text { font-size: .85rem; overflow-wrap: anywhere; user-select: all; }
 .source a { color: var(--link); }
 .checklist { padding-left: 1.2em; }
 .checklist li { margin: 4px 0; }

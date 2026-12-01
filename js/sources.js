@@ -247,19 +247,22 @@ function linkTable(id) {
   return t ? `<a href="${t[1]}" target="_blank" rel="noopener">table ${id}</a>` : `table ${id}`;
 }
 
-// Plain text, for copying into copy. Includes the web address of ORR's table.
+// Plain text, for pasting into copy or notes: names every table, with its web address.
 export function citation(key, periodText) {
   const s = SOURCES[key];
-  const first = TABLES[s.tables[0]];
-  return `Source: Office of Rail and Road, table ${s.table} (${s.name})${periodText ? `, ${periodText}` : ''}. ${first ? first[1] : ''} Open Government Licence.`.replace('  ', ' ');
+  const ids = s.tables;
+  const list = ids.length > 1 ? `tables ${ids.slice(0, -1).join(', ')} and ${ids[ids.length - 1]}` : `table ${ids[0]}`;
+  const urls = ids.filter((id) => TABLES[id]).map((id) => (ids.length > 1 ? `Table ${id}: ${TABLES[id][1]}` : TABLES[id][1]));
+  return `Source: Office of Rail and Road, ${list} (${s.name})${periodText ? `, ${periodText}` : ''}. Open Government Licence. ${urls.join(' ')}`.trim();
 }
 
 // The same, with each table number linked, for showing under a chart.
 export function sourceHtml(key, periodText, escFn) {
   const s = SOURCES[key];
-  const topic = TOPICS[s.topic];
-  return `Source: Office of Rail and Road, ${s.tables.map(linkTable).join(', ')} (${escFn(s.name)})${periodText ? `, ${escFn(periodText)}` : ''}. `
-    + (topic ? `<a href="${topic.quality}" target="_blank" rel="noopener">How ORR measures this</a>.` : '');
+  const ids = s.tables;
+  const links = ids.map((id) => (TABLES[id] ? `<a href="${TABLES[id][1]}" target="_blank" rel="noopener">${id}</a>` : id));
+  const list = links.length > 1 ? `${links.slice(0, -1).join(', ')} and ${links[links.length - 1]}` : links[0];
+  return `Source: ORR ${ids.length > 1 ? 'tables' : 'table'} ${list}${periodText ? ` · ${escFn(periodText).replace(/(\d)-(\d)/g, '$1\u2011$2')}` : ''}`;
 }
 
 // Links to every table a source draws on, for the "check it" lists.

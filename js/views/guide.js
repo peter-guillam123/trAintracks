@@ -19,10 +19,10 @@ export default async function guide(root) {
     <h3>Worst stations and routes</h3>
     <p>Use <a href="#/stations">Stations</a> with "Busy only" switched on, and sort by Time to 3, cancellations or the change on last year. For a stretch of track, use <a href="#/network">Network Rail routes</a>, which shows whether Network Rail or the operators are causing the delay.</p>
     <h3>Checking a figure at source</h3>
-    <p>Under every chart, the table number links to ORR's page for that table, where you can see the full table and download it. "About this data, and where to check it" lists every table the chart uses and ORR's notes on the method. Each flag on the overview names the ORR table, and the rows and periods to look at.</p>
+    <p>Under every chart, the table number links to ORR's page for that table, where you can see the full table and download it. "About this data and its sources", under each chart, lists every table the chart uses, ORR's notes on the method and a citation you can copy. Each flag on the overview names the ORR table, and the rows and periods to look at.</p>
     <p>Figures the dashboard works out itself, such as 13-period station averages, sums of delay minutes or changes on a year earlier, are labelled as our calculations. The CSV under each chart gives the exact numbers, so you can redo the sum.</p>
     <h3>Quoting a figure</h3>
-    <p>"Copy source" gives a line naming the ORR table, with its web address. Give the period and its dates ("the four weeks to 17 October"), and say whether a figure is for one period or a 13-period average.</p>
+    <p>"Copy citation", in the same panel, gives a line naming the ORR table, the period, its web address and the licence. Give the period and its dates ("the four weeks to 17 October"), and say whether a figure is for one period or a 13-period average.</p>
 
     <h2>Traps</h2>
     <ul>

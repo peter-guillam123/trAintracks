@@ -19,6 +19,11 @@ export default async function about(root) {
     <ol class="diary" reversed>
       <li>
         <div class="when">1 December 2026</div>
+        <h3>Tidier chart footers</h3>
+        <p>The line under each chart is now short ("Source: ORR table 3124 · P1 2019-20 to P7 2026-27") with the table numbers linked, next to two small buttons that no longer wrap awkwardly. "Copy source" became "Copy citation" and moved into the "About this data and its sources" panel, beside the citation itself, so you can see what you are copying.</p>
+      </li>
+      <li>
+        <div class="when">1 December 2026</div>
         <h3>A map you can zoom, and a search you can find</h3>
         <p>The stations map now zooms: buttons, a pinch, a double-click or the keyboard, with station names appearing as you go in, busiest first. On a phone, a swipe still scrolls the page until you have zoomed in, so the map never traps your thumb.</p>
         <p>The search box moved to the top of the page and now looks through every station, including quiet ones that the "busy only" filter used to hide from it. Typing zooms the map to the matches and names them, and the top matches appear as links.</p>

@@ -12,11 +12,11 @@ export function h(html) {
 let uid = 0;
 export const nextId = (p = 'id') => `${p}-${++uid}`;
 
-export function explainer(key) {
+export function explainer(key, period) {
   const s = SOURCES[key];
   if (!s) return '';
   const topic = TOPICS[s.topic];
-  return `<details class="explain"><summary>About this data, and where to check it</summary><div class="body">
+  return `<details class="explain"><summary>About this data and its sources</summary><div class="body">
     <p>${esc(s.what)}</p>
     <dl>${s.measures.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
     <p><strong>Watch out for</strong></p><ul>${s.watch.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
@@ -26,6 +26,9 @@ export function explainer(key) {
       ${topic ? `<li><a href="${topic.url}" target="_blank" rel="noopener">ORR: ${esc(topic.name)}</a> (releases and notes)</li>
       <li><a href="${topic.quality}" target="_blank" rel="noopener">ORR's quality report</a>: how the figures are made (PDF)</li>` : ''}
     </ul>
+    <div class="cite"><p><strong>Citation</strong></p>
+      <p class="cite-text">${esc(citation(key, period))}</p>
+      <button class="btn t-copy" type="button">Copy citation</button></div>
     <p><a href="#/guide">Full guide to the data</a></p>
   </div></details>`;
 }
@@ -86,10 +89,9 @@ export function chartCard(opts) {
     ${opts.caution ? `<p class="caution">${opts.caution}</p>` : ''}
     <div class="chart-foot">
       <p class="source">${opts.source ? sourceHtml(opts.source, opts.period, esc) : esc(opts.sourceText || '')}</p>
-      ${opts.data ? '<button class="btn t-table" type="button" aria-expanded="false">Show as table</button><button class="btn t-csv" type="button">Download CSV</button>' : ''}
-      ${opts.source ? '<button class="btn t-copy" type="button">Copy source</button>' : ''}
+      ${opts.data ? '<div class="actions"><button class="btn t-table" type="button" aria-expanded="false">Show as table</button><button class="btn t-csv" type="button">Download CSV</button></div>' : ''}
     </div>
-    ${opts.source ? explainer(opts.source) : ''}
+    ${opts.source ? explainer(opts.source, opts.period) : ''}
   </section>`);
   if (opts.controls) card.querySelector('.slot-controls').append(...[].concat(opts.controls));
   const chart = card.querySelector('.chart');
@@ -107,7 +109,7 @@ export function chartCard(opts) {
       download(`${opts.data.name}.csv`, toCSV(opts.data.header, opts.data.rows)));
   }
   if (opts.source) {
-    card.querySelector('.t-copy').addEventListener('click', (e) => copy(citation(opts.source, opts.period), e.currentTarget));
+    card.querySelector('.t-copy')?.addEventListener('click', (e) => copy(citation(opts.source, opts.period), e.currentTarget));
   }
   // Render after the card is in the page, so the chart knows its width.
   card._render = () => opts.render && opts.render(chart);
