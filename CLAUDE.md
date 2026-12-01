@@ -27,3 +27,15 @@ Design: Its own look (no Guardian fonts, colours or branding)
   (peter-guillam123.github.io/trAintracks). No need to ask again before
   deploying. It has a card on the peter-guillam123.github.io index
   (added 1 December 2026); keep its description current.
+
+## Public ownership register
+
+- `data/reference/ownership.json` lists every change of hands, each with a
+  government source and quote. ORR doesn't publish this, so it is kept by
+  hand. When a scheduled transfer date passes, move it from `scheduled` to
+  `changes` after checking the gov.uk (or Transport Scotland / Welsh
+  Government) announcement; until then the page shows it as "announced
+  date, not yet re-checked". Add any new announced dates to `scheduled`.
+- Comparisons on that page are relative to the rest of the network over
+  the same 13 periods either side. Keep it that way; don't add raw
+  before-and-after claims.

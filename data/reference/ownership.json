@@ -1,0 +1,99 @@
+{
+  "checked": "2026-12-01",
+  "about": "Who ran each passenger rail service, and when that changed. Hand-kept: every date below was checked against the government announcement linked with it. Update this file when a service changes hands.",
+  "owners": {
+    "dft": "UK government (Department for Transport's operating company)",
+    "scotland": "Scottish Government",
+    "wales": "Welsh Government",
+    "private": "Private company"
+  },
+  "start": {
+    "note": "Who ran each service at the start of ORR's figures in April 2014. Every contracted operator was private then, apart from East Coast.",
+    "london_north_eastern_railway": "dft"
+  },
+  "changes": [
+    {
+      "operator": "london_north_eastern_railway", "date": "2015-03-01", "to": "private",
+      "what": "Private franchise (Virgin Trains East Coast) took over from the government-run East Coast company.",
+      "source": { "title": "Rail franchising: InterCity East Coast", "publisher": "Department for Transport (written statement)", "published": "2014-12-10", "url": "https://www.gov.uk/government/speeches/rail-franchising-intercity-east-coast", "quote": "the new franchise will start on 1 March 2015" }
+    },
+    {
+      "operator": "london_north_eastern_railway", "date": "2018-06-24", "to": "dft",
+      "what": "Government ended Virgin Trains East Coast's contract early; services run as LNER by the government's operator of last resort.",
+      "source": { "title": "East Coast rail update", "publisher": "Department for Transport (oral statement)", "published": "2018-05-16", "url": "https://www.gov.uk/government/speeches/east-coast-rail-update", "quote": "I will terminate Virgin Trains East Coast's contract on 24 June 2018" }
+    },
+    {
+      "operator": "northern_trains", "date": "2020-03-01", "to": "dft",
+      "what": "Arriva Rail North's franchise ended; services taken over by the government's operator of last resort.",
+      "source": { "title": "A passenger focused railway", "publisher": "Department for Transport (written statement)", "published": "2020-01-29", "url": "https://www.gov.uk/government/speeches/a-passenger-focused-railway", "quote": "from 1 March 2020 the Northern Rail franchise will be taken into public ownership" },
+      "caution": "The handover came three weeks before the first Covid lockdown, which cut timetables and passenger numbers everywhere. Compare with the rest of the network, not with Northern's own past."
+    },
+    {
+      "operator": "tfw_rail", "date": "2021-02-07", "to": "wales",
+      "what": "KeolisAmey stopped running the Wales and Borders franchise; the Welsh Government's Transport for Wales Rail Ltd took over.",
+      "source": { "title": "Welsh rail franchise now in public ownership", "publisher": "Welsh Government (press release)", "published": "2021-02-08", "url": "https://www.gov.wales/welsh-rail-franchise-now-public-ownership", "quote": "As of 7 February Transport for Wales is now operating the Wales and Borders rail services" },
+      "caution": "The handover came during the winter 2020-21 Covid lockdown, when few people travelled."
+    },
+    {
+      "operator": "southeastern", "date": "2021-10-17", "to": "dft",
+      "what": "Government took over from London & South Eastern Railway after it failed to declare more than £25 million.",
+      "source": { "title": "Government takes over running of LSER services in response to over £25 million breach of franchise agreement", "publisher": "Department for Transport (news story)", "published": "2021-09-28", "url": "https://www.gov.uk/government/news/government-takes-over-running-of-lser-services-in-response-to-over-25-million-breach-of-franchise-agreement", "quote": "Operator of Last Resort (OLR) to take over running of London & South Eastern Railway (LSER) services from 17 October" }
+    },
+    {
+      "operator": "scotrail", "date": "2022-04-01", "to": "scotland",
+      "what": "Abellio ScotRail's franchise ended; the Scottish Government's ScotRail Trains Ltd took over.",
+      "source": { "title": "Scottish Government will take over ScotRail services on 1 April 2022", "publisher": "Transport Scotland (news)", "published": "2022-02-09", "url": "https://www.transport.gov.scot/news/scottish-government-will-take-over-scotrail-services-on-1st-april/", "quote": "the transition of ScotRail into Scottish Government control will take place on 1 April 2022" }
+    },
+    {
+      "operator": "transpennine_express", "date": "2023-05-28", "to": "dft",
+      "what": "First Trans Pennine Express's contract was not renewed; services taken over by the government's operator of last resort.",
+      "source": { "title": "Transpennine Express to be brought into operator of last resort", "publisher": "Department for Transport (news story)", "published": "2023-05-11", "url": "https://www.gov.uk/government/news/transpennine-express-to-be-brought-into-operator-of-last-resort", "quote": "This will bring the company into operator of last resort (OLR) from 28 May 2023" }
+    },
+    {
+      "operator": "caledonian_sleeper", "date": "2023-06-25", "to": "scotland",
+      "what": "Serco's franchise ended; services run by a company owned by the Scottish Government.",
+      "source": { "title": "Caledonian Sleeper moves into Scottish Government ownership", "publisher": "Transport Scotland (news)", "published": "2023-06-25", "url": "https://www.transport.gov.scot/news/caledonian-sleeper-moves-into-scottish-government-ownership/", "quote": "Caledonian Sleeper services will be provided within Scottish Government ownership from today, Sunday 25 June 2023" }
+    },
+    {
+      "operator": "south_western_railway", "date": "2025-05-25", "to": "dft",
+      "what": "First transfer under the Passenger Railway Services (Public Ownership) Act 2024, as the contract expired.",
+      "source": { "title": "Transfer of South Western Railway's services into public ownership", "publisher": "Department for Transport (written statement)", "published": "2025-05-21", "url": "https://www.gov.uk/government/speeches/transfer-of-south-western-railways-services-into-public-ownership", "quote": "on Sunday 25 May 2025, South Western Railway's services will transfer into public ownership" }
+    },
+    {
+      "operator": "c2c", "date": "2025-07-20", "to": "dft",
+      "what": "Transferred under the Public Ownership Act as the contract expired.",
+      "source": { "title": "Great British Railways and the public ownership programme", "publisher": "Department for Transport (guidance)", "published": "2026-09-20", "url": "https://www.gov.uk/guidance/great-british-railways", "quote": "c2c's services transferred on 20 July 2025" }
+    },
+    {
+      "operator": "greater_anglia", "date": "2025-10-12", "to": "dft",
+      "what": "Transferred under the Public Ownership Act as the contract expired.",
+      "source": { "title": "Transfer of Greater Anglia's services into public ownership", "publisher": "Department for Transport (written statement)", "published": "2025-10-13", "url": "https://www.gov.uk/government/speeches/transfer-of-greater-anglias-services-into-public-ownership", "quote": "yesterday (12 October 2025), Greater Anglia's services became the third to successfully transfer into public ownership" }
+    },
+    {
+      "operator": "west_midlands_trains", "date": "2026-02-01", "to": "dft",
+      "what": "Transferred under the Public Ownership Act as the contract expired (London Northwestern Railway and West Midlands Railway).",
+      "source": { "title": "Transfer of West Midlands Trains' services into public ownership", "publisher": "Department for Transport (written statement)", "published": "2026-01-30", "url": "https://www.gov.uk/government/speeches/transfer-of-west-midlands-trains-services-into-public-ownership", "quote": "on Sunday, 1 February 2026, West Midlands Trains ... will become the fourth operator whose services will transfer into public ownership" }
+    },
+    {
+      "operator": "greater_thameslink_railway", "date": "2026-05-31", "to": "dft",
+      "what": "Transferred under the Public Ownership Act as the contract expired (Thameslink, Southern, Great Northern, Gatwick Express).",
+      "source": { "title": "Great British Railways and the public ownership programme", "publisher": "Department for Transport (guidance)", "published": "2026-09-20", "url": "https://www.gov.uk/guidance/great-british-railways", "quote": "Govia Thameslink Railway's services transferred on 31 May 2026" }
+    },
+    {
+      "operator": "chiltern_railways", "date": "2026-09-20", "to": "dft",
+      "what": "Transferred under the Public Ownership Act as the contract expired.",
+      "source": { "title": "Transfer of Chiltern Railways' services into public ownership", "publisher": "Department for Transport (written statement)", "published": "2026-10-13", "url": "https://www.gov.uk/government/speeches/transfer-of-chiltern-railways-services-into-public-ownership", "quote": "on Sunday 20 September 2026, Chiltern Railways' services transferred into public ownership" }
+    }
+  ],
+  "scheduled": [
+    { "operator": "great_western_railway", "date": "2026-12-13", "source": { "title": "Great British Railways and the public ownership programme", "publisher": "Department for Transport (guidance)", "published": "2026-09-20", "url": "https://www.gov.uk/guidance/great-british-railways", "quote": "Great Western Railway's services will be the next to transfer on 13 December 2026" } },
+    { "operator": "avanti_west_coast", "date": "2027-03-07", "source": { "title": "Great British Railways and the public ownership programme", "publisher": "Department for Transport (guidance)", "published": "2026-09-20", "url": "https://www.gov.uk/guidance/great-british-railways", "quote": "followed by Avanti West Coast's services on 7 March 2027" } },
+    { "operator": "east_midlands_railway", "date": "2027-05-30", "source": { "title": "Great British Railways and the public ownership programme", "publisher": "Department for Transport (guidance)", "published": "2026-09-20", "url": "https://www.gov.uk/guidance/great-british-railways", "quote": "and East Midlands Railway's services on 30 May 2027" } }
+  ],
+  "not_in_scope": [
+    { "operators": ["crosscountry"], "note": "Still private. The government says all DfT-contracted services will transfer by the end of 2027, but had not announced a date for CrossCountry when this was checked." },
+    { "operators": ["london_overground", "elizabeth_line"], "note": "Transport for London sets the timetable and fares and takes the income, but private companies run the trains under contract. Shown as private." },
+    { "operators": ["merseyrail"], "note": "Run by a private company under a contract with Merseytravel, the local transport authority. Shown as private." },
+    { "operators": ["grand_central", "hull_trains", "lumo_east_coast", "lumo_west_coast", "heathrow_express"], "note": "Open access or airport-owned commercial services, outside the public ownership programme." }
+  ]
+}
