@@ -17,6 +17,11 @@ export default async function about(root) {
 
     <h2>Diary</h2>
     <ol class="diary" reversed>
+      <li>
+        <div class="when">1 December 2026</div>
+        <h3>Online for feedback</h3>
+        <p>Published on GitHub Pages so the transport desk can try it on a phone. The figures now update themselves every Wednesday.</p>
+      </li>
       <li class="milestone">
         <div class="when">1 December 2026 <span class="ms">Milestone</span></div>
         <h3>First version</h3>

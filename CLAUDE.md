@@ -23,4 +23,7 @@ Design: Its own look (no Guardian fonts, colours or branding)
 - Never invent figures. If a table's meaning is unclear, say so in the UI.
 - The industry switched its headline measure from PPM to "On Time" in April
   2019. Don't let comparisons cross that line without a warning.
-- Publishing is not yet agreed. Ask before turning on GitHub Pages.
+- Public: Chris agreed on 1 December 2026 to publish on GitHub Pages
+  (peter-guillam123.github.io/trAintracks). No need to ask again before
+  deploying. Adding a card to the peter-guillam123.github.io index has not
+  been agreed yet.
