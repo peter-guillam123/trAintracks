@@ -302,6 +302,29 @@ th[aria-sort] button.sort { color: var(--ink); }
 .finder-results a span { color: var(--ink-2); font-size: .8rem; }
 .dotmap circle.sel { stroke: var(--ink); stroke-width: 2; }
 
+/* ownership timeline */
+.tl { margin-top: 6px; }
+.tl-head, .tl-row { display: grid; grid-template-columns: minmax(120px, 210px) 1fr; gap: 10px; align-items: center; }
+.tl-axis { position: relative; height: 18px; font-size: .72rem; color: var(--ink-2); }
+.tl-axis span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.tl-rows { list-style: none; margin: 0; padding: 0; }
+.tl-row { padding: 3px 0; border-top: 1px solid var(--line); }
+.tl-row.sel { background: var(--brand-soft); }
+.tl-name { font-size: .86rem; color: var(--ink); text-decoration: none; min-height: 32px; display: flex; align-items: center; padding-left: 4px; }
+.tl-name:hover { text-decoration: underline; }
+.tl-row.sel .tl-name { font-weight: 650; }
+.tl-track { position: relative; height: 18px; background: var(--surface-2); border-radius: 4px; }
+.tl-seg { position: absolute; top: 0; bottom: 0; border-right: 2px solid var(--surface); }
+.tl-seg.due, .tl-due-key { background: repeating-linear-gradient(135deg, var(--s1) 0 3px, transparent 3px 7px); opacity: .55; }
+.tl-today { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+@media (max-width: 560px) {
+  .tl-head { grid-template-columns: 1fr; }
+  .tl-head > span:first-child { display: none; }
+  .tl-axis .minor { display: none; }
+  .tl-row { grid-template-columns: 1fr; gap: 2px; }
+  .tl-name { min-height: 28px; }
+}
+
 /* station facts */
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; margin: 12px 0; }
 .facts div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }

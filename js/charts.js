@@ -106,6 +106,8 @@ export function lineChart(container, opts) {
       const every = Math.max(1, Math.ceil(yrs.length / Math.max(2, Math.floor((W - M.l - M.r) / 64))));
       yrs.forEach((i, k) => { if (k % every === 0) xt.push([i, fyLabel(fyOf(i))]); });
       if (!xt.length) xt.push([x0, periodShort(x0)], [x1, periodShort(x1)]);
+    } else if (opts.xTicks) {
+      for (const x of opts.xTicks) xt.push([x, opts.xTickLabel ? opts.xTickLabel(x) : String(x)]);
     } else {
       const n = x1 - x0;
       const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - M.l - M.r) / (opts.xType === 'year' ? 64 : 40)))));
@@ -242,7 +244,7 @@ export function barChart(container, opts) {
     const W = widthOf(container);
     const narrow = W < 520;
     const rowH = 26, gap = 2;
-    const labelW = Math.min(narrow ? 130 : 200, W * 0.42);
+    const labelW = Math.min(narrow ? 130 : 240, W * 0.45);
     const M = { t: opts.ref ? 18 : 6, r: 56, b: 6, l: labelW };
     const H = M.t + rows.length * rowH + M.b;
     const vals = rows.map((r) => r.value);
@@ -258,7 +260,7 @@ export function barChart(container, opts) {
       el('rect', { x: M.l, y, width: W - M.l, height: rowH, fill: 'transparent' }, g);
       el('rect', { x: x0, y: y + 5, width: Math.max(1, x1 - x0), height: rowH - 10 - gap, rx: 3, fill: r.color || (r.highlight ? 'var(--s2)' : 'var(--s1)') }, g);
       const lab = el('text', { class: r.highlight ? 'dlabel' : 'tick', x: M.l - 8, y: y + rowH / 2 + 4, 'text-anchor': 'end' }, g);
-      lab.textContent = truncate(r.label, narrow ? 18 : 30);
+      lab.textContent = truncate(r.label, narrow ? 18 : 40);
       if (r.highlight) lab.setAttribute('style', 'font-size:12px');
       el('text', { class: 'tick', x: x1 + 6, y: y + rowH / 2 + 4 }, g).textContent = f(r.value);
       const move = (e) => showTip(`<div class="t-head">${esc(r.label)}</div><div class="t-row"><span>${esc(opts.valueName || 'Value')}</span><b>${esc(f(r.value))}</b></div>${r.sub ? `<div class="t-row"><span>${esc(r.sub)}</span></div>` : ''}`, e.clientX, e.clientY);

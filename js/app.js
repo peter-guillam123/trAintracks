@@ -11,6 +11,7 @@ const routes = {
   network: () => import('./views/network.js'),
   stations: () => import('./views/stations.js'),
   station: () => import('./views/station.js'),
+  ownership: () => import('./views/ownership.js'),
   usage: () => import('./views/usage.js'),
   guide: () => import('./views/guide.js'),
   about: () => import('./views/about.js'),

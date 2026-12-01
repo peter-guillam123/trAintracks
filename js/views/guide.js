@@ -16,6 +16,8 @@ export default async function guide(root) {
     <p>When an operator says delays were down to Network Rail, the weather or another company, open <a href="#/delays">Who caused the delays</a>, pick the operator and look at the split for the periods in question. The bar chart of causes shows which parts grew. Remember that the split is agreed between the industry parties, not set by an outside referee.</p>
     <h3>Is this worse than usual?</h3>
     <p>On an operator's page, the "this year against earlier years" chart puts each year side by side, period by period. If this autumn's line sits well below earlier autumns, the bad run is more than leaf-fall.</p>
+    <h3>Did it get better in public hands?</h3>
+    <p><a href="#/ownership">Public ownership</a> compares each operator's year before its handover with the year after, against the change across the rest of the network over the same months. That strips out things that hit everyone, such as Covid, strikes and the seasons. It can't strip out things that arrived with the new owner, such as new trains or timetables, so treat it as a description, not proof of cause. Operators less than a year into public ownership are marked too soon to tell. The handover dates come from a register we keep by hand, with a link to the government announcement for each.</p>
     <h3>Worst stations and routes</h3>
     <p>Use <a href="#/stations">Stations</a> with "Busy only" switched on, and sort by Time to 3, cancellations or the change on last year. For a stretch of track, use <a href="#/network">Network Rail routes</a>, which shows whether Network Rail or the operators are causing the delay.</p>
     <h3>Checking a figure at source</h3>

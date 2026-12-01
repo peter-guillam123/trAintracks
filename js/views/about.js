@@ -17,6 +17,12 @@ export default async function about(root) {
 
     <h2>Diary</h2>
     <ol class="diary" reversed>
+      <li class="milestone">
+        <div class="when">1 December 2026 <span class="ms">Milestone</span></div>
+        <h3>Public ownership compared</h3>
+        <p>A new page shows when each operator passed into public hands and whether its punctuality and cancellations changed afterwards. ORR's tables don't record ownership, so we built a register of the 14 changes of hands since 2014, each date checked against the UK, Scottish or Welsh government's own announcement and linked.</p>
+        <p>A plain before-and-after would credit or blame nationalisation for Covid, strikes and the seasons, so each operator is measured against the rest of the network over the same year before and year after. Lining all the handovers up shows little overall change so far: of the nine with a full year either side, three fared better than the rest of the network on On Time, four worse and two moved in line. The page says plainly that this shows what changed, not why.</p>
+      </li>
       <li>
         <div class="when">1 December 2026</div>
         <h3>Tidier chart footers</h3>
