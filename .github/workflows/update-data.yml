@@ -27,7 +27,9 @@ jobs:
         run: python3 pipeline/build.py
       - name: Commit any new figures
         run: |
-          if [ -z "$(git status --porcelain data)" ]; then
+          # meta.json always changes (it records when the build ran), so
+          # only commit when some other data file has changed.
+          if [ -z "$(git status --porcelain -- data ':!data/meta.json')" ]; then
             echo "No new figures."
             exit 0
           fi
