@@ -115,7 +115,7 @@ p { margin: 0 0 .9em; }
 .tabs a[aria-current="page"] { background: var(--page); color: var(--ink); opacity: 1; font-weight: 600; }
 
 main[tabindex]:focus, main[tabindex]:focus-visible { outline: none; }
-main { padding-top: 24px; padding-bottom: 40px; min-height: 60vh; outline: none; }
+main.wrap { padding-top: 28px; padding-bottom: 40px; min-height: 60vh; outline: none; }
 .loading { color: var(--ink-2); padding: 40px 0; }
 .site-foot { color: var(--ink-2); font-size: .85rem; padding-bottom: 32px; border-top: 1px solid var(--line); padding-top: 16px; }
 
