@@ -15,7 +15,7 @@ export default async function overview(root) {
 
   root.appendChild(h(`<div>
     <h1>What the rail figures show</h1>
-    <p class="lede">Official figures from the Office of Rail and Road (ORR), arranged to help spot stories. The latest are for ${esc(periodLong(n))}. Start with the flags below, then use the tabs to dig into operators, causes of delay, Network Rail routes and stations.</p>
+    <p class="lede">Official figures from the Office of Rail and Road (ORR), arranged to help spot stories. Start with the flags below, then use the tabs to dig into operators, causes of delay, Network Rail routes and stations.</p>
   </div>`));
 
   // ---- headline tiles
@@ -38,7 +38,7 @@ export default async function overview(root) {
     </div>`));
   }
   root.appendChild(h(`<section class="section" aria-labelledby="hl"><h2 id="hl">The national picture: ${esc(periodShort(n))}</h2>
-    <p class="note">${esc(periodLong(n))}. Arrows compare with the same period a year earlier, because performance swings with the seasons.</p></section>`));
+    <p class="note">Arrows compare with the same period a year earlier, because performance swings with the seasons.</p></section>`));
   root.lastChild.appendChild(tiles);
 
   // ---- leads

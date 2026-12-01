@@ -19,6 +19,11 @@ export default async function about(root) {
     <ol class="diary" reversed>
       <li>
         <div class="when">1 December 2026</div>
+        <h3>Clear dates on every page</h3>
+        <p>A panel under the tabs now says how far the figures run, when they were added here, when we last checked ORR, and when ORR's next figures are due. ORR doesn't fix dates for its four-weekly tables, only promising them within 15 working days of a period ending, so the "due" date is worked out from that.</p>
+      </li>
+      <li>
+        <div class="when">1 December 2026</div>
         <h3>A name with its own A</h3>
         <p>The A in the name is now a stretch of track: two rails meeting at the top, with sleepers for crossbars. The same drawing is the browser-tab icon and sits on the card that appears when the link is shared.</p>
       </li>

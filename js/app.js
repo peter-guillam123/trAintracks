@@ -1,5 +1,5 @@
 // Router: each tab is a view module that draws into <main>.
-import { load, setMeta, periodLong, periodEnd } from './data.js';
+import { load, setMeta, periodEnd, pOf, fyOf, fyLabel, esc } from './data.js';
 import { errorBox } from './ui.js';
 import { hideTip } from './charts.js';
 
@@ -70,12 +70,51 @@ async function render() {
   }
 }
 
+// ---------- the "how up to date" panel ----------
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const day = (d) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+const isoDay = (iso) => day(new Date(iso));
+
+// ORR says its four-weekly tables appear up to 15 working days after a period ends.
+function dueBy(endIso) {
+  const d = new Date(`${endIso}T00:00:00Z`);
+  let n = 0;
+  while (n < 15) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    const w = d.getUTCDay();
+    if (w !== 0 && w !== 6) n++;
+  }
+  return d;
+}
+
+function renderFreshness(m) {
+  const el = document.getElementById('freshness');
+  const i = m.latest_period;
+  const pText = `period ${pOf(i)} of ${fyLabel(fyOf(i))}`;
+  const short = (iso) => { const d = new Date(iso); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)} ${d.getUTCFullYear()}`; };
+  const items = [
+    `Added here <b>${esc(short(m.latest_period_added))}</b> · last checked <b>${esc(short(m.checked))}</b> (we check every Wednesday)`,
+  ];
+  if (m.next_period && m.next_period.end) {
+    const due = dueBy(m.next_period.end);
+    const late = Date.now() > due.getTime() + 86400000;
+    const xmas = due.getUTCMonth() === 0 && due.getUTCDate() <= 10;
+    const endText = short(`${m.next_period.end}T00:00:00Z`).replace(/ \d{4}$/, '');
+    items.push(late
+      ? `Next: period ${pOf(m.next_period.i)} (to ${esc(endText)}) is due from ORR now and should appear at the next weekly check`
+      : `Next: period ${pOf(m.next_period.i)} (to ${esc(endText)}), due from ORR by about <b>${esc(short(due.toISOString()))}</b>${xmas ? ', Christmas permitting' : ''}`);
+  }
+  items.push(`Stations: punctuality to ${esc(periodEnd(m.station_latest_period, false))}; footfall to March ${m.usage_latest_year + 1}`);
+  el.innerHTML = `<p class="fresh-kicker" id="fresh-head">How up to date</p>
+    <p class="fresh-main">Figures up to ${esc(periodEnd(i))}<small>The latest four weeks from ORR: ${esc(pText)}</small></p>
+    <ul class="fresh-list">${items.map((t) => `<li>${t}</li>`).join('')}</ul>`;
+}
+
 async function start() {
   try {
     const m = await load('meta.json');
     setMeta(m);
-    document.getElementById('fresh').textContent =
-      `ORR figures to ${periodEnd(m.latest_period)} (${periodLong(m.latest_period).split(' (')[0]}). Checked for updates weekly.`;
+    renderFreshness(m);
   } catch (e) {
     document.getElementById('main').replaceChildren(errorBox('Could not load the data files. ' + e.message));
     return;

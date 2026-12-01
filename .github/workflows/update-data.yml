@@ -25,16 +25,16 @@ jobs:
           python-version: "3.12"
       - name: Fetch and tidy ORR tables
         run: python3 pipeline/build.py
-      - name: Commit any new figures
+      - name: Commit new figures, or just the date of this check
         run: |
-          # meta.json always changes (it records when the build ran), so
-          # only commit when some other data file has changed.
-          if [ -z "$(git status --porcelain -- data ':!data/meta.json')" ]; then
-            echo "No new figures."
-            exit 0
-          fi
+          # meta.json records when we last checked, which the page shows,
+          # so it is committed every week even when ORR has nothing new.
           git config user.name "trAintracks data bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git status --porcelain -- data ':!data/meta.json')" ]; then
+            msg="Check ORR: no new figures ($(date -u +%Y-%m-%d))"
+          else
+            msg="Update ORR data ($(date -u +%Y-%m-%d))"
+          fi
           git add data
-          git commit -m "Update ORR data ($(date -u +%Y-%m-%d))"
-          git push
+          git diff --cached --quiet || { git commit -m "$msg" && git push; }

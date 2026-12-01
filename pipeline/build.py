@@ -598,7 +598,8 @@ def main():
     gb = next(o for o in operators["operators"] if o["id"] == "great_britain")
     newest = max(filter(None, [latest(gb["m"].get(m)) for m in ("on_time", "canc", "t3")]))
     oldest = min(s["s"] for o in operators["operators"] for s in o["m"].values())
-    periods = build_periods(period_sheet, oldest, newest)
+    periods = build_periods(period_sheet, oldest, newest + 1)
+    next_period = periods.pop()  # the period ORR will publish next
 
     leads = build_leads(operators, network, stations, newest, periods)
 
@@ -611,10 +612,27 @@ def main():
         "usage.json": write("usage.json", usage),
         "leads.json": write("leads.json", leads),
     }
+    # Remember when each set of figures first appeared here, so the page can
+    # say "added on" as well as "last checked".
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    try:
+        old = json.loads((DATA / "meta.json").read_text())
+    except (FileNotFoundError, ValueError):
+        old = {}
+
+    def added(key, value):
+        same = old.get(key) == value and old.get(key + "_added")
+        return old[key + "_added"] if same else now
+
     meta = {
-        "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+        "checked": now,
         "latest_period": newest,
+        "latest_period_added": added("latest_period", newest),
         "station_latest_period": stations["end"],
+        "station_latest_period_added": added("station_latest_period", stations["end"]),
+        "usage_latest_year": stations["usage_years"][-1],
+        "usage_latest_year_added": added("usage_latest_year", stations["usage_years"][-1]),
+        "next_period": next_period,
         "periods": periods,
         "first_year": FIRST_YEAR,
     }
