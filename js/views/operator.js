@@ -4,9 +4,10 @@ import { lineChart, stackedBars } from '../charts.js';
 import { METRICS, yearSeries, KIND_LABEL } from '../metrics.js';
 import { setParams } from '../app.js';
 import { CAUSE_GROUPS, groupTotals } from './delays.js';
+import { OWNER, isPublic, changesFor, ownerOnDate } from '../ownership.js';
 
 export default async function operator(root, { arg, params }) {
-  const data = await load('operators.json');
+  const [data, reg] = await Promise.all([load('operators.json'), load('reference/ownership.json').catch(() => null)]);
   const op = data.operators.find((o) => o.id === arg);
   if (!op) {
     root.appendChild(h(`<div><h1>Operator not found</h1><p><a href="#/operators">Back to all operators</a></p></div>`));
@@ -23,7 +24,7 @@ export default async function operator(root, { arg, params }) {
   root.appendChild(h(`<div>
     <p class="crumbs"><a href="#/operators">Operators</a></p>
     <h1>${esc(op.name)}</h1>
-    <p class="lede">${esc({ national: 'National total', contracted: 'Contracted operator', 'open access': 'Open access operator' }[op.kind])}. History of each measure, how this year compares with past years period by period, and what caused its cancellations and delays.</p>
+    <p class="lede">${esc({ national: 'National total', contracted: 'Contracted operator', 'open access': 'Open access operator' }[op.kind])}. ${ownershipLine(reg, op)}History of each measure, how this year compares with past years period by period, and what caused its cancellations and delays.</p>
   </div>`));
 
   const compareOpts = [['', 'Nothing'], ...data.operators.filter((o) => o.id !== op.id).map((o) => [o.id, o.name])];
@@ -68,7 +69,7 @@ export default async function operator(root, { arg, params }) {
       render: (c) => lineChart(c, {
         xType: 'period', zero: state.m === 'canc' || state.m === 'lateness',
         yFormat: (v) => m.fmt(v).replace(/\.0+%$/, '%'), series,
-        annotations: [{ x: 130, label: 'Covid' }],
+        annotations: [{ x: 130, label: 'Covid' }, ...(reg ? changesFor(reg, op.id).filter((c) => c.period != null).map((c) => ({ x: c.period, label: isPublic(c.to) ? 'Public' : 'Private' })) : [])],
       }),
     });
 
@@ -101,6 +102,18 @@ export default async function operator(root, { arg, params }) {
     mount(grid, trend, seasonal);
   }
   update();
+}
+
+function ownershipLine(reg, op) {
+  if (!reg || op.kind !== 'contracted') return '';
+  const today = new Date().toISOString().slice(0, 10);
+  const ch = changesFor(reg, op.id);
+  const now = ownerOnDate(reg, op.id, today);
+  const due = reg.scheduled.find((s) => s.operator === op.id && s.date > today);
+  const long = (iso) => { const [y, mo, d] = iso.split('-').map(Number); return `${d} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][mo - 1]} ${y}`; };
+  const when = ch.length ? ` since ${long(ch[ch.length - 1].date)}` : '';
+  const text = isPublic(now) ? `Run by the ${OWNER[now].label}${when}.` : `Run by a private company${due ? `; due to pass to the UK government on ${long(due.date)}` : ''}.`;
+  return `${esc(text)} <a href="#/ownership?op=${op.id}">Public ownership compared</a>. `;
 }
 
 function buildExtra(root, op, data, latest) {
