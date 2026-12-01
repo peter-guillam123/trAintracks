@@ -63,7 +63,18 @@ export default async function overview(root) {
   moreBtn.querySelector('button').addEventListener('click', () => { showAll = !showAll; drawLeads(); });
   const drawLeads = () => {
     const matching = leads.leads.filter((l) => filter === 'all' || l.kind === filter);
-    const shown = showAll ? matching : matching.slice(0, 8);
+    let shown = showAll ? matching : matching.slice(0, 8);
+    if (!showAll && filter === 'all') {
+      // Always show at least two improvements when there are any.
+      const better = matching.filter((l) => l.kind === 'better');
+      const have = shown.filter((l) => l.kind === 'better').length;
+      const extra = better.filter((l) => !shown.includes(l)).slice(0, Math.max(0, 2 - have));
+      if (extra.length) {
+        const keep = shown.filter((l) => l.kind === 'better');
+        const rest = shown.filter((l) => l.kind !== 'better').slice(0, 8 - keep.length - extra.length);
+        shown = [...rest, ...keep, ...extra].sort((a, b) => b.score - a.score);
+      }
+    }
     moreBtn.hidden = matching.length <= 8;
     moreBtn.querySelector('button').textContent = showAll ? 'Show fewer' : `Show all ${matching.length} flags`;
     list.innerHTML = shown.map((l) => `<li class="lead">

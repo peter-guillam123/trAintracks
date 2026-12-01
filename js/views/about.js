@@ -17,6 +17,12 @@ export default async function about(root) {
 
     <h2>Diary</h2>
     <ol class="diary" reversed>
+      <li class="milestone">
+        <div class="when">1 December 2026 <span class="ms">Milestone</span></div>
+        <h3>Every figure linked to its source</h3>
+        <p>Every chart now links to ORR's own page for each table it uses, where the full table can be read and downloaded, plus ORR's notes on how the figures are made. Each flag on the overview names the table, and the rows and periods to look at. "Copy source" includes the table's web address.</p>
+        <p>The flags now treat improvements the same way as declines, with the same tests and the same scores, and at least two improvements always show when there are any. Before, they ranked lower and stayed hidden below the first eight.</p>
+      </li>
       <li>
         <div class="when">1 December 2026</div>
         <h3>Clear dates on every page</h3>
